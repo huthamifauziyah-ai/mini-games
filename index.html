@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>STAINBLUD - Arena Bertahan Hidup 2 Pemain</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Kustomisasi Font & Tema Kerajaan Gelap (Royal Crimson & Gold) */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #090608;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(153, 27, 27, 0.22) 0%, transparent 60%),
+                radial-gradient(circle at 15% 85%, rgba(180, 83, 9, 0.12) 0%, transparent 50%),
+                linear-gradient(180deg, #0c0709 0%, #140b0e 50%, #090608 100%);
+            color: #f5f5f4;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        .font-royal {
+            font-family: 'Cinzel Decorative', serif;
+        }
+        
+        /* Ornamen & Bingkai Kerajaan Emas-Merah */
+        .royal-panel {
+            background: linear-gradient(165deg, rgba(28, 18, 22, 0.94) 0%, rgba(15, 10, 13, 0.97) 100%);
+            border: 1px solid rgba(217, 119, 6, 0.45);
+            box-shadow: 
+                0 0 0 1px rgba(127, 29, 29, 0.4),
+                0 20px 50px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(251, 191, 36, 0.25);
+        }
+
+        .royal-card {
+            background: linear-gradient(180deg, rgba(32, 22, 26, 0.85) 0%, rgba(18, 12, 15, 0.92) 100%);
+            border: 1px solid rgba(180, 83, 9, 0.35);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .crimson-glow {
+            box-shadow: 0 0 25px rgba(220, 38, 38, 0.4), inset 0 0 10px rgba(251, 191, 36, 0.3);
+        }
+        .royal-text-glow {
+            text-shadow: 0 2px 18px rgba(220, 38, 38, 0.75), 0 0 2px rgba(251, 191, 36, 0.5);
+        }
+        .gold-text-gradient {
+            background: linear-gradient(180deg, #fde68a 0%, #f59e0b 55%, #b45309 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Tombol Bergaya Kerajaan / Royal Decree */
+        .btn-stain {
+            background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+            border: 1px solid #f59e0b;
+            box-shadow: 0 4px 0 #450a0a, 0 8px 20px rgba(185, 28, 28, 0.35), inset 0 1px 0 rgba(253, 224, 71, 0.35);
+            transition: all 0.15s ease;
+        }
+        .btn-stain:hover:not(:disabled) {
+            background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+            border-color: #fde047;
+            transform: translateY(-1px);
+        }
+        .btn-stain:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #450a0a, 0 4px 8px rgba(0,0,0,0.6);
+        }
+        .btn-stain:disabled {
+            background: #27272a;
+            border-color: #3f3f46;
+            box-shadow: none;
+            color: #71717a;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(180deg, #29201c 0%, #171210 100%);
+            border: 1px solid rgba(217, 119, 6, 0.55);
+            box-shadow: 0 4px 0 #0c0908, inset 0 1px 0 rgba(251, 191, 36, 0.15);
+            transition: all 0.15s ease;
+        }
+        .btn-secondary:hover {
+            border-color: #fbbf24;
+            background: linear-gradient(180deg, #362923 0%, #1f1714 100%);
+            transform: translateY(-1px);
+        }
+        .btn-secondary:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0c0908;
+        }
+
+        /* Garis Pemisah Ornamen Kerajaan */
+        .royal-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(217, 119, 6, 0.6) 50%, transparent 100%);
+        }
+
+        /* Canvas Game */
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: linear-gradient(180deg, #161218 0%, #241418 65%, #1c1917 100%);
+            border-radius: 0.75rem;
+        }
+
+        /* Custom Scrollbar untuk Toko */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #140e10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b45309;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col justify-between">
+
+    <!-- ==================== HEADER / NAVIGASI KERAJAAN ==================== -->
+    <header class="w-full bg-gradient-to-r from-stone-950 via-[#1a0d11] to-stone-950 border-b border-amber-600/40 px-3 sm:px-8 py-2.5 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 z-20 shadow-lg">
+        <div class="flex items-center gap-3.5">
+            <!-- Lambang Mahkota & Tetesan Darah Kerajaan -->
+            <div class="relative w-11 h-11 rounded-xl bg-gradient-to-b from-red-900 to-red-950 border-2 border-amber-500/80 flex items-center justify-center crimson-glow">
+                <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-royal text-xl sm:text-2xl font-black tracking-wider gold-text-gradient royal-text-glow leading-none">STAINBLUD</h1>
+                    <span class="hidden sm:inline-block text-[10px] font-cinzel font-bold px-2 py-0.5 rounded bg-amber-950/80 border border-amber-600/50 text-amber-300">KERAJAAN VAELOR</span>
+                </div>
+                <p class="text-[11px] text-stone-400 tracking-widest uppercase mt-0.5 font-cinzel">Titah Darah • Koloseum 2 Ksatria</p>
+            </div>
+        </div>
+
+        <!-- Pundi Koin Kerajaan Kedua Pemain -->
+        <div class="flex items-center gap-3 sm:gap-4">
+            <div class="flex items-center gap-2.5 bg-stone-950/90 border border-amber-600/40 px-3.5 py-1.5 rounded-xl shadow-inner">
+                <span class="w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-blue-400/30"></span>
+                <span id="headerP1Name" class="text-xs font-cinzel font-bold text-blue-300">Ksatria 1:</span>
+                <span id="p1CoinDisplay" class="text-sm font-extrabold text-amber-400">50</span>
+                <span class="text-xs">🪙</span>
+            </div>
+            <div id="p2CoinContainer" class="flex items-center gap-2.5 bg-stone-950/90 border border-amber-600/40 px-3.5 py-1.5 rounded-xl shadow-inner">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-400/30"></span>
+                <span id="headerP2Name" class="text-xs font-cinzel font-bold text-emerald-300">Ksatria 2:</span>
+                <span id="p2CoinDisplay" class="text-sm font-extrabold text-amber-400">50</span>
+                <span class="text-xs">🪙</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="flex-1 flex flex-col items-center justify-center p-2.5 sm:p-5 w-full max-w-6xl mx-auto">
+
+        <!-- 1. DASHBOARD UTAMA TEMA KERAJAAN (LORE & KONTROL) -->
+        <section id="menuScreen" class="relative w-full max-w-5xl royal-panel rounded-2xl p-4 sm:p-8 lg:p-10 overflow-hidden">
+            <!-- Ornamen Sudut Emas Dekoratif -->
+            <div class="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-amber-500/60 rounded-tl-md pointer-events-none"></div>
+            <div class="absolute top-3 right-3 w-6 h-6 border-t-2 border-r-2 border-amber-500/60 rounded-tr-md pointer-events-none"></div>
+            <div class="absolute bottom-3 left-3 w-6 h-6 border-b-2 border-l-2 border-amber-500/60 rounded-bl-md pointer-events-none"></div>
+            <div class="absolute bottom-3 right-3 w-6 h-6 border-b-2 border-r-2 border-amber-500/60 rounded-br-md pointer-events-none"></div>
+
+            <!-- Header Dashboard Kerajaan -->
+            <div class="text-center mb-7">
+                <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-red-950/90 border border-amber-500/50 text-amber-300 text-xs font-cinzel font-bold uppercase tracking-widest mb-3 shadow">
+                    <span>👑</span> Titah Agung Kaisar Vaelor • Turnamen Eliminasi <span>👑</span>
+                </div>
+                <h2 class="font-royal text-3xl sm:text-5xl font-black text-stone-100 tracking-wide mb-2 royal-text-glow">
+                    TAHTA <span class="text-red-500">STAINBLUD</span>
+                </h2>
+                <p class="text-stone-300 text-sm sm:text-base max-w-2xl mx-auto font-medium">
+                    Di bawah tatapan singgasana darah, hanya satu ksatria yang berhak meraih pengampunan. Yang kalah akan abadi menjadi noda merah di lantai batu koloseum.
+                </p>
+            </div>
+
+            <div class="royal-divider mb-7"></div>
+
+            <!-- Grid Konten Dashboard: Gulungan Sejarah & Status Kerajaan -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-7">
+                <!-- Kolom Kiri (7 Kolom): Gulungan Perkamen Latar Belakang Cerita -->
+                <div class="lg:col-span-7 royal-card rounded-xl p-5 sm:p-6 relative border-l-4 border-l-amber-500 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-cinzel font-extrabold text-amber-400 text-base sm:text-lg flex items-center gap-2">
+                                <span>📜</span> Tawarikh Koloseum Vaelor
+                            </h3>
+                            <span class="text-[11px] font-cinzel text-stone-400 uppercase tracking-wider">Babak I: Lubang Darah</span>
+                        </div>
+                        <div class="space-y-3 text-xs sm:text-sm text-stone-300 leading-relaxed">
+                            <p>
+                                Berabad-abad silam, <strong>Kerajaan Vaelor</strong> menegakkan hukum besi melalui ritual berdarah bernama <em>"Stainblud"</em>. Setiap purnama merah, dua tahanan pilihan diturunkan ke dalam lubang koloseum istana yang dindingnya dipenuhi bekas noda darah para pendahulu.
+                            </p>
+                            <p>
+                                Untuk bertahan hidup, kalian harus <strong>memburu monster buas (Mob)</strong> dengan menginjak kepala mereka atau menebasnya demi merebut <strong>Koin Emas Darah</strong>. Tukarkan koin di <em>Gudang Senjata Kerajaan</em> untuk menempa zirah (baju & celana) serta senjata pusaka sebelum menghabisi rivalmu!
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Mini Statistik Kemenangan Ksatria di Dashboard -->
+                    <div class="mt-5 pt-4 border-t border-amber-900/40 grid grid-cols-2 gap-3">
+                        <div class="bg-stone-950/80 rounded-lg p-2.5 border border-blue-900/40 flex items-center justify-between">
+                            <span id="dashP1Label" class="text-xs font-cinzel text-blue-300 font-bold">🛡️ Kejayaan Ksatria 1</span>
+                            <span id="dashP1Wins" class="text-sm font-black text-amber-400">0 Kemenangan</span>
+                        </div>
+                        <div class="bg-stone-950/80 rounded-lg p-2.5 border border-emerald-900/40 flex items-center justify-between">
+                            <span id="dashP2Label" class="text-xs font-cinzel text-emerald-300 font-bold">⚔️ Kejayaan Ksatria 2</span>
+                            <span id="dashP2Wins" class="text-sm font-black text-amber-400">0 Kemenangan</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan (5 Kolom): Titah Kontrol Ksatria 1 & 2 -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                    <!-- Kartu Ksatria 1 -->
+                    <div class="royal-card rounded-xl p-4 border-l-4 border-l-blue-500">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-cinzel font-bold text-blue-400 text-sm flex items-center gap-1.5">
+                                <span>⚜️</span> <span id="cardP1Title">KSATRIA 1</span>
+                            </span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-950/90 border border-blue-700/50 text-blue-300 px-2 py-0.5 rounded">Pemain 1</span>
+                        </div>
+                        <!-- Input Kustom Nama Ksatria 1 -->
+                        <div class="mb-2.5">
+                            <input id="p1NameInput" type="text" maxlength="14" value="Ksatria 1" oninput="updateKnightName(1, this.value)" placeholder="Nama Ksatria 1..." class="w-full bg-stone-950/90 border border-blue-800/60 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-200 outline-none transition">
+                        </div>
+                        <ul class="text-xs text-stone-300 space-y-1.5">
+                            <li class="flex justify-between">
+                                <span class="text-stone-400">Gerak & Lompat:</span>
+                                <span><kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">W</kbd> <kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">A</kbd> <kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">D</kbd></span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span class="text-stone-400">Ayunkan Senjata:</span>
+                                <span><kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">F</kbd> / <kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">Spasi</kbd></span>
+                            </li>
+                            <li class="text-[11px] text-amber-300/90 pt-1">★ Injak mob dari atas (+15 🪙) atau tebas langsung!</li>
+                        </ul>
+                    </div>
+
+                    <!-- Kartu Ksatria 2 -->
+                    <div class="royal-card rounded-xl p-4 border-l-4 border-l-emerald-500">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-cinzel font-bold text-emerald-400 text-sm flex items-center gap-1.5">
+                                <span>⚜️</span> <span id="cardP2Title">KSATRIA 2</span> <span id="p2RoleBadge" class="text-xs text-amber-300">(Pemain 2)</span>
+                            </span>
+                            <span id="p2TagBadge" class="text-[10px] font-bold uppercase tracking-wider bg-emerald-950/90 border border-emerald-700/50 text-emerald-300 px-2 py-0.5 rounded">Multiplayer</span>
+                        </div>
+                        <!-- Input Kustom Nama Ksatria 2 (Otomatis terkunci ke 'Ali' saat mode Solo) -->
+                        <div id="p2NameInputWrapper" class="mb-2.5">
+                            <input id="p2NameInput" type="text" maxlength="14" value="Ksatria 2" oninput="updateKnightName(2, this.value)" placeholder="Nama Ksatria 2..." class="w-full bg-stone-950/90 border border-emerald-800/60 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-200 outline-none transition">
+                        </div>
+                        <ul id="p2ControlsList" class="text-xs text-stone-300 space-y-1.5">
+                            <li class="flex justify-between">
+                                <span class="text-stone-400">Gerak & Lompat:</span>
+                                <span><kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">↑</kbd> <kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">←</kbd> <kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">→</kbd></span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span class="text-stone-400">Ayunkan Senjata:</span>
+                                <span><kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">Enter</kbd> / <kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">L</kbd></span>
+                            </li>
+                            <li class="text-[11px] text-amber-300/90 pt-1">★ Tumbangkan Ksatria lawan untuk menguasai tahta!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pilihan Mode Pertarungan Kerajaan (Solo vs Multiplayer) -->
+            <div class="mb-6 flex flex-col items-center">
+                <span class="text-[11px] font-cinzel font-bold uppercase tracking-widest text-amber-400/90 mb-2.5">Pilih Mode Turnamen Kerajaan</span>
+                <div class="inline-flex p-1.5 rounded-xl bg-stone-950/90 border border-amber-600/40 gap-2">
+                    <button id="modeSoloBtn" onclick="setGameMode('solo')" class="px-5 py-2.5 rounded-lg font-cinzel font-bold text-xs sm:text-sm text-stone-400 hover:text-amber-200 transition cursor-pointer flex items-center gap-2">
+                        <span>🤖</span> Solo (Lawan AI Kerajaan)
+                    </button>
+                    <button id="modeMultiBtn" onclick="setGameMode('multi')" class="px-5 py-2.5 rounded-lg font-cinzel font-bold text-xs sm:text-sm bg-gradient-to-b from-red-800 to-red-950 border border-amber-500/70 text-amber-200 shadow transition cursor-pointer flex items-center gap-2">
+                        <span>👥</span> Multiplayer (2 Pemain)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Utama Dashboard Kerajaan -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button onclick="openScreen('gameScreen')" class="btn-stain w-full sm:w-auto px-9 py-4 rounded-xl font-cinzel font-black text-white tracking-wider uppercase text-sm sm:text-base flex items-center justify-center gap-2.5 cursor-pointer">
+                    <span>⚔️</span> Masuki Koloseum Darah
+                </button>
+                <button onclick="openScreen('shopScreen')" class="btn-secondary w-full sm:w-auto px-8 py-4 rounded-xl font-cinzel font-bold text-amber-300 hover:text-amber-200 tracking-wider uppercase text-sm sm:text-base flex items-center justify-center gap-2.5 cursor-pointer">
+                    <span>🛡️</span> Gudang Zirah & Senjata
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. LAYAR GUDANG ZIRAH & KUSTOMISASI KERAJAAN (TRADING ARMORY) -->
+        <section id="shopScreen" class="hidden w-full max-w-5xl royal-panel rounded-2xl p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-amber-700/40">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">👑</span>
+                        <h2 class="font-royal text-xl sm:text-2xl font-bold gold-text-gradient">GUDANG PUSAKA KERAJAAN</h2>
+                    </div>
+                    <p class="text-xs text-stone-400 mt-0.5">Persembahkan koin hasil buruan untuk menempa Zirah Baju, Celana, dan Senjata Kerajaan!</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="openScreen('menuScreen')" class="btn-secondary px-4 py-2.5 rounded-xl text-xs font-cinzel font-bold text-stone-300 cursor-pointer">
+                        ← Aula Utama
+                    </button>
+                    <button onclick="openScreen('gameScreen')" class="btn-stain px-5 py-2.5 rounded-xl text-xs font-cinzel font-extrabold text-white cursor-pointer">
+                        ⚔️ Ke Koloseum
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pilih Ksatria yang Sedang Kustomisasi -->
+            <div class="flex items-center justify-center gap-3 mb-6">
+                <button id="selectP1ShopBtn" onclick="selectShopPlayer(1)" class="px-5 py-2.5 rounded-xl font-cinzel font-bold text-xs sm:text-sm border-2 border-amber-400 bg-blue-950/70 text-white cursor-pointer transition shadow-md">
+                    🛡️ Kustomisasi Ksatria 1
+                </button>
+                <button id="selectP2ShopBtn" onclick="selectShopPlayer(2)" class="px-5 py-2.5 rounded-xl font-cinzel font-bold text-xs sm:text-sm border-2 border-stone-700 bg-stone-950 text-stone-400 cursor-pointer transition">
+                    ⚔️ Kustomisasi Ksatria 2
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Preview Karakter Live -->
+                <div class="royal-card rounded-xl p-5 flex flex-col items-center justify-between">
+                    <div class="text-center">
+                        <span id="shopActivePlayerLabel" class="text-xs font-cinzel font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full bg-blue-950 border border-blue-500/50 text-blue-300">
+                            Ksatria I
+                        </span>
+                        <p class="text-xs text-stone-400 mt-2">Wujud Zirah Ksatria Saat Ini</p>
+                    </div>
+
+                    <!-- Canvas Mini Preview Avatar -->
+                    <div class="my-4 bg-stone-950/90 border border-amber-600/30 rounded-xl p-4 flex items-center justify-center shadow-inner">
+                        <canvas id="previewCanvas" width="160" height="180"></canvas>
+                    </div>
+
+                    <!-- Statistik Perlengkapan -->
+                    <div class="w-full bg-stone-950/90 rounded-xl p-3.5 text-xs space-y-2 border border-amber-900/40">
+                        <div class="flex justify-between">
+                            <span class="text-stone-400">Zirah Baju:</span>
+                            <span id="statShirtName" class="font-bold text-stone-100">Kaos Lusuh</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-stone-400">Pelindung Kaki:</span>
+                            <span id="statPantsName" class="font-bold text-stone-100">Celana Kain</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-stone-400">Senjata Pusaka:</span>
+                            <span id="statWeaponName" class="font-bold text-amber-400">Belati Karat</span>
+                        </div>
+                        <div class="border-t border-amber-900/40 pt-2 mt-2 flex justify-between text-red-400 font-bold">
+                            <span>Kekuatan Tempur:</span>
+                            <span id="statTotalPower">HP 100 | DMG 15</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daftar Item Toko (Tab Kategori) -->
+                <div class="lg:col-span-2 flex flex-col">
+                    <div class="flex gap-2.5 mb-4">
+                        <button onclick="setShopCategory('shirts')" id="tab-shirts" class="shop-tab flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-cinzel font-bold bg-gradient-to-b from-red-700 to-red-900 border border-amber-500/60 text-white cursor-pointer">
+                            👕 Zirah Baju
+                        </button>
+                        <button onclick="setShopCategory('pants')" id="tab-pants" class="shop-tab flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-cinzel font-bold bg-stone-900 border border-stone-700 text-stone-400 cursor-pointer">
+                            👖 Celana Tempur
+                        </button>
+                        <button onclick="setShopCategory('weapons')" id="tab-weapons" class="shop-tab flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-cinzel font-bold bg-stone-900 border border-stone-700 text-stone-400 cursor-pointer">
+                            🗡️ Senjata Pusaka
+                        </button>
+                    </div>
+
+                    <!-- Grid Kartu Item -->
+                    <div id="shopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
+                        <!-- Diisi secara dinamis oleh JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. LAYAR PERMAINAN ARENA (GAMEPLAY) -->
+        <section id="gameScreen" class="hidden w-full flex-col items-center justify-center">
+            <!-- HUD Atas: Bar Darah (HP) Kedua Pemain & Info Ronde -->
+            <div class="w-full max-w-5xl bg-zinc-900/95 border border-zinc-800 rounded-xl p-2 sm:p-3 mb-2 sm:mb-3 grid grid-cols-3 items-center gap-2">
+                <!-- HP Pemain 1 -->
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span id="p1HudName" class="text-blue-400">KSATRIA 1</span>
+                        <span id="p1HpText" class="text-zinc-300">100/100</span>
+                    </div>
+                    <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+                        <div id="p1HpBar" class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Tengah: Skor & Status Mob -->
+                <div class="text-center">
+                    <div class="text-[11px] uppercase tracking-wider text-red-400 font-extrabold">ARENA STAINBLUD</div>
+                    <div class="text-sm sm:text-base font-black text-white">
+                        <span id="p1Wins" class="text-blue-400">0</span> - <span id="p2Wins" class="text-emerald-400">0</span>
+                    </div>
+                    <div class="text-[10px] text-zinc-400">Injak Mob = +15 🪙</div>
+                </div>
+
+                <!-- HP Pemain 2 -->
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span id="p2HpText" class="text-zinc-300">100/100</span>
+                        <span id="p2HudName" class="text-emerald-400">KSATRIA 2</span>
+                    </div>
+                    <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
+                        <div id="p2HpBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-150 ml-auto" style="width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kontainer Canvas Responsif (Menyesuaikan Layar HP & Laptop) -->
+            <div class="relative w-full max-w-5xl aspect-[16/10] sm:aspect-[16/9] max-h-[46dvh] sm:max-h-[58dvh] lg:max-h-[64dvh] bg-zinc-950 border-2 border-red-950/80 rounded-xl shadow-2xl overflow-hidden flex items-center justify-center">
+                <canvas id="gameCanvas"></canvas>
+
+                <!-- Overlay Notifikasi Pemenang Ronde -->
+                <div id="roundOverlay" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-10">
+                    <span class="text-xs font-bold uppercase tracking-widest text-red-500 mb-1">Eliminasi Selesai</span>
+                    <h3 id="winnerTitle" class="font-cinzel text-3xl sm:text-5xl font-black text-white mb-2 crimson-text-glow">PEMAIN 1 BERTAHAN!</h3>
+                    <p id="winnerSubtitle" class="text-sm text-zinc-300 mb-6 max-w-md">Jejak darah baru telah terukir di lantai arena. Gunakan koinmu untuk memperkuat perlengkapan!</p>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="resetRound()" class="btn-stain px-6 py-3 rounded-xl font-bold text-sm text-white cursor-pointer">
+                            🔄 Ronde Berikutnya
+                        </button>
+                        <button onclick="openScreen('shopScreen')" class="btn-secondary px-6 py-3 rounded-xl font-bold text-sm text-amber-400 cursor-pointer">
+                            🛡️ Belanja Item (Koin)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kontrol Layar Sentuh (Mobile / Tablet Friendly) -->
+            <div id="mobileTouchControls" class="w-full max-w-5xl mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:hidden">
+                <!-- Kontrol Sentuh P1 -->
+                <div class="bg-zinc-900/90 border border-blue-900/40 rounded-xl p-2 flex items-center justify-between">
+                    <div class="flex gap-2">
+                        <button ontouchstart="setTouchKey('KeyA', true)" ontouchend="setTouchKey('KeyA', false)" class="w-12 h-11 bg-zinc-800 active:bg-blue-700 rounded-lg font-bold text-white touch-manipulation">◀</button>
+                        <button ontouchstart="setTouchKey('KeyD', true)" ontouchend="setTouchKey('KeyD', false)" class="w-12 h-11 bg-zinc-800 active:bg-blue-700 rounded-lg font-bold text-white touch-manipulation">▶</button>
+                    </div>
+                    <span id="p1TouchLabel" class="text-[10px] font-cinzel font-bold text-blue-300 uppercase">Ksatria 1</span>
+                    <div class="flex gap-2">
+                        <button ontouchstart="setTouchKey('KeyW', true)" ontouchend="setTouchKey('KeyW', false)" class="px-3 h-11 bg-blue-900/80 active:bg-blue-600 rounded-lg font-bold text-xs text-white touch-manipulation">LOMPAT</button>
+                        <button ontouchstart="triggerAttack(1)" class="w-12 h-11 bg-red-700 active:bg-red-500 rounded-lg font-bold text-sm text-white touch-manipulation">⚔️</button>
+                    </div>
+                </div>
+                <!-- Kontrol Sentuh P2 (Otomatis sembunyi jika Mode Solo) -->
+                <div id="p2TouchPad" class="bg-zinc-900/90 border border-emerald-900/40 rounded-xl p-2 flex items-center justify-between">
+                    <div class="flex gap-2">
+                        <button ontouchstart="setTouchKey('ArrowLeft', true)" ontouchend="setTouchKey('ArrowLeft', false)" class="w-12 h-11 bg-zinc-800 active:bg-emerald-700 rounded-lg font-bold text-white touch-manipulation">◀</button>
+                        <button ontouchstart="setTouchKey('ArrowRight', true)" ontouchend="setTouchKey('ArrowRight', false)" class="w-12 h-11 bg-zinc-800 active:bg-emerald-700 rounded-lg font-bold text-white touch-manipulation">▶</button>
+                    </div>
+                    <span id="p2TouchLabel" class="text-[10px] font-cinzel font-bold text-emerald-300 uppercase">Ksatria 2</span>
+                    <div class="flex gap-2">
+                        <button ontouchstart="setTouchKey('ArrowUp', true)" ontouchend="setTouchKey('ArrowUp', false)" class="px-3 h-11 bg-emerald-900/80 active:bg-emerald-600 rounded-lg font-bold text-xs text-white touch-manipulation">LOMPAT</button>
+                        <button ontouchstart="triggerAttack(2)" class="w-12 h-11 bg-red-700 active:bg-red-500 rounded-lg font-bold text-sm text-white touch-manipulation">⚔️</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Tombol Bawah Arena (Di luar Canvas) -->
+            <div class="w-full max-w-5xl mt-2.5 sm:mt-3 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                </button>
+                <button onclick="resetRound()" class="btn-secondary px-4 py-2 rounded-lg text-xs font-bold text-zinc-300 cursor-pointer">
+                    🔄 Ulangi Ronde
+                </button>
+                <button onclick="openScreen('menuScreen')" class="btn-secondary px-4 py-2 rounded-lg text-xs font-bold text-zinc-400 cursor-pointer">
+                    📜 Cerita & Menu Utama
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Kotak Pesan Notifikasi (Pengganti alert) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 bg-zinc-900 border border-red-500 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-bold transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        Pesan Notifikasi
+    </div>
+
+    <!-- ==================== LOGIKA GAME & SISTEM TOKO ==================== -->
+    <script>
+        // --- 1. DATABASE ITEM (BAJU, CELANA, SENJATA) ---
+        const CATALOG = {
+            shirts: [
+                { id: 's_basic', name: 'Kaos Tahanan Lusuh', price: 0, color: '#71717a', bonusHp: 0, desc: 'Pakaian standar arena.' },
+                { id: 's_crimson', name: 'Jubah Pemburu Darah', price: 30, color: '#dc2626', bonusHp: 25, desc: '+25 Max HP. Kain merah menyala.' },
+                { id: 's_knight', name: 'Zirah Baja Vaelor', price: 65, color: '#94a3b8', bonusHp: 55, desc: '+55 Max HP. Pelindung dada logam.' },
+                { id: 's_shadow', name: 'Baju Bayangan Malam', price: 110, color: '#1e1b4b', bonusHp: 90, desc: '+90 Max HP. Zirah elit pembunuh.' }
+            ],
+            pants: [
+                { id: 'p_basic', name: 'Celana Kain Sobek', price: 0, color: '#3f3f46', bonusSpeed: 0, desc: 'Celana kain biasa.' },
+                { id: 'p_hunter', name: 'Celana Kulit Rimba', price: 25, color: '#78350f', bonusSpeed: 0.6, desc: '+Kecepatan lari sedang.' },
+                { id: 'p_swift', name: 'Celana Angin Merah', price: 55, color: '#991b1b', bonusSpeed: 1.2, desc: '+Kecepatan lari tinggi.' },
+                { id: 'p_titan', name: 'Pelindung Kaki Emas', price: 95, color: '#d97706', bonusSpeed: 1.8, desc: '+Kelincahan maksimal.' }
+            ],
+            weapons: [
+                { id: 'w_dagger', name: 'Belati Karat', price: 0, damage: 15, range: 45, color: '#a1a1aa', desc: 'Damage: 15 | Jarak dekat.' },
+                { id: 'w_sword', name: 'Pedang Algojo', price: 40, damage: 25, range: 60, color: '#e2e8f0', desc: '+25 Damage | Jangkauan sedang.' },
+                { id: 'w_axe', name: 'Kapak Stainblud', price: 80, damage: 38, range: 68, color: '#ef4444', desc: '+38 Damage | Tebasan berat.' },
+                { id: 'w_scythe', name: 'Sabit Pencabut Nyawa', price: 140, damage: 55, range: 82, color: '#f59e0b', desc: '+55 Damage | Jangkauan luas!' }
+            ]
+        };
+
+        // --- 2. STATUS PEMAIN (INVENTORI, KOIN, EQUIP) ---
+        const playerProfiles = {
+            1: {
+                id: 1,
+                name: 'Ksatria 1',
+                coins: 50,
+                wins: 0,
+                owned: ['s_basic', 'p_basic', 'w_dagger'],
+                equipped: { shirts: 's_basic', pants: 'p_basic', weapons: 'w_dagger' }
+            },
+            2: {
+                id: 2,
+                name: 'Ksatria 2',
+                coins: 50,
+                wins: 0,
+                owned: ['s_basic', 'p_basic', 'w_dagger'],
+                equipped: { shirts: 's_basic', pants: 'p_basic', weapons: 'w_dagger' }
+            }
+        };
+
+        let customP2Name = 'Ksatria 2';
+        let currentShopPlayer = 1;
+        let currentShopCategory = 'shirts';
+        let activeScreen = 'menuScreen';
+        let gameMode = 'multi'; // 'solo' (Lawan AI) atau 'multi' (2 Pemain)
+
+        // --- 3. FUNGSI NOTIFIKASI & NAVIGASI LAYAR ---
+        function updateKnightName(pId, rawValue) {
+            const cleanName = rawValue.trim() || (pId === 1 ? 'Ksatria 1' : (gameMode === 'solo' ? 'Ali' : 'Ksatria 2'));
+            playerProfiles[pId].name = cleanName;
+            if (pId === 2 && gameMode === 'multi') {
+                customP2Name = cleanName;
+            }
+            syncKnightNameDisplays();
+        }
+
+        function syncKnightNameDisplays() {
+            const n1 = playerProfiles[1].name;
+            const n2 = playerProfiles[2].name;
+
+            const h1 = document.getElementById('headerP1Name');
+            const h2 = document.getElementById('headerP2Name');
+            if (h1) h1.textContent = `${n1}:`;
+            if (h2) h2.textContent = `${n2}:`;
+
+            const d1 = document.getElementById('dashP1Label');
+            const d2 = document.getElementById('dashP2Label');
+            if (d1) d1.textContent = `🛡️ Kejayaan ${n1}`;
+            if (d2) d2.textContent = `⚔️ Kejayaan ${n2}`;
+
+            const c1 = document.getElementById('cardP1Title');
+            const c2 = document.getElementById('cardP2Title');
+            if (c1) c1.textContent = n1.toUpperCase();
+            if (c2) c2.textContent = n2.toUpperCase();
+
+            const s1 = document.getElementById('selectP1ShopBtn');
+            const s2 = document.getElementById('selectP2ShopBtn');
+            if (s1) s1.textContent = `🛡️ Kustomisasi ${n1}`;
+            if (s2) s2.textContent = `⚔️ Kustomisasi ${n2}`;
+
+            const shopLabel = document.getElementById('shopActivePlayerLabel');
+            if (shopLabel) shopLabel.textContent = currentShopPlayer === 1 ? n1 : n2;
+
+            const hud1 = document.getElementById('p1HudName');
+            const hud2 = document.getElementById('p2HudName');
+            if (hud1) hud1.textContent = n1.toUpperCase();
+            if (hud2) hud2.textContent = n2.toUpperCase();
+
+            const t1 = document.getElementById('p1TouchLabel');
+            const t2 = document.getElementById('p2TouchLabel');
+            if (t1) t1.textContent = n1;
+            if (t2) t2.textContent = n2;
+        }
+
+        function setGameMode(mode) {
+            gameMode = mode;
+            const soloBtn = document.getElementById('modeSoloBtn');
+            const multiBtn = document.getElementById('modeMultiBtn');
+            const roleBadge = document.getElementById('p2RoleBadge');
+            const tagBadge = document.getElementById('p2TagBadge');
+            const controlsList = document.getElementById('p2ControlsList');
+            const p2CoinContainer = document.getElementById('p2CoinContainer');
+            const p2TouchPad = document.getElementById('p2TouchPad');
+            const mobileTouchControls = document.getElementById('mobileTouchControls');
+            const p2NameInputWrapper = document.getElementById('p2NameInputWrapper');
+            const p2NameInput = document.getElementById('p2NameInput');
+
+            if (mode === 'solo') {
+                soloBtn.className = "px-5 py-2.5 rounded-lg font-cinzel font-bold text-xs sm:text-sm bg-gradient-to-b from-red-800 to-red-950 border border-amber-500/70 text-amber-200 shadow transition cursor-pointer flex items-center gap-2";
+                multiBtn.className = "px-5 py-2.5 rounded-lg font-cinzel font-bold text-xs sm:text-sm text-stone-400 hover:text-amber-200 transition cursor-pointer flex items-center gap-2";
+                if (p2CoinContainer) p2CoinContainer.classList.add('hidden');
+                if (p2TouchPad) p2TouchPad.classList.add('hidden');
+                if (mobileTouchControls) mobileTouchControls.className = "w-full max-w-5xl mt-2.5 grid grid-cols-1 gap-2.5 lg:hidden";
+                if (p2NameInputWrapper) p2NameInputWrapper.classList.add('hidden');
+                playerProfiles[2].name = 'Ali';
+                roleBadge.textContent = '(Ksatria AI)';
+                tagBadge.textContent = 'Mode Solo';
+                controlsList.innerHTML = `
+                    <li class="text-stone-300">Lawan AI bernama <strong>Ali</strong> yang dikendalikan kecerdasan buatan istana.</li>
+                    <li class="text-stone-400">Ali akan berburu monster dan bertarung melawanmu di arena!</li>
+                    <li class="text-[11px] text-amber-300/90 pt-1">★ Zirah & senjata Ali tetap bisa diatur di Gudang Pusaka!</li>
+                `;
+            } else {
+                multiBtn.className = "px-5 py-2.5 rounded-lg font-cinzel font-bold text-xs sm:text-sm bg-gradient-to-b from-red-800 to-red-950 border border-amber-500/70 text-amber-200 shadow transition cursor-pointer flex items-center gap-2";
+                soloBtn.className = "px-5 py-2.5 rounded-lg font-cinzel font-bold text-xs sm:text-sm text-stone-400 hover:text-amber-200 transition cursor-pointer flex items-center gap-2";
+                if (p2CoinContainer) p2CoinContainer.classList.remove('hidden');
+                if (p2TouchPad) p2TouchPad.classList.remove('hidden');
+                if (mobileTouchControls) mobileTouchControls.className = "w-full max-w-5xl mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 lg:hidden";
+                if (p2NameInputWrapper) p2NameInputWrapper.classList.remove('hidden');
+                playerProfiles[2].name = customP2Name;
+                if (p2NameInput) p2NameInput.value = customP2Name;
+                roleBadge.textContent = '(Pemain 2)';
+                tagBadge.textContent = 'Multiplayer';
+                controlsList.innerHTML = `
+                    <li class="flex justify-between">
+                        <span class="text-stone-400">Gerak & Lompat:</span>
+                        <span><kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">↑</kbd> <kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">←</kbd> <kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">→</kbd></span>
+                    </li>
+                    <li class="flex justify-between">
+                        <span class="text-stone-400">Ayunkan Senjata:</span>
+                        <span><kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">Enter</kbd> / <kbd class="bg-stone-800 border border-stone-600 px-1.5 py-0.5 rounded text-amber-200 font-mono">L</kbd></span>
+                    </li>
+                    <li class="text-[11px] text-amber-300/90 pt-1">★ Tumbangkan Ksatria lawan untuk menguasai tahta!</li>
+                `;
+            }
+            syncKnightNameDisplays();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            toast.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2400);
+        }
+
+        function updateCoinHUD() {
+            document.getElementById('p1CoinDisplay').textContent = playerProfiles[1].coins;
+            document.getElementById('p2CoinDisplay').textContent = playerProfiles[2].coins;
+        }
+
+        function openScreen(screenId) {
+            ['menuScreen', 'shopScreen', 'gameScreen'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            });
+
+            const target = document.getElementById(screenId);
+            target.classList.remove('hidden');
+            if (screenId === 'gameScreen') {
+                target.classList.add('flex');
+                resizeCanvas();
+                resetRound();
+            } else if (screenId === 'shopScreen') {
+                renderShop();
+            } else if (screenId === 'menuScreen') {
+                document.getElementById('dashP1Wins').textContent = `${playerProfiles[1].wins} Kemenangan`;
+                document.getElementById('dashP2Wins').textContent = `${playerProfiles[2].wins} Kemenangan`;
+            }
+            activeScreen = screenId;
+        }
+
+        // --- 4. LOGIKA TOKO & KUSTOMISASI AVATAR ---
+        function selectShopPlayer(pId) {
+            currentShopPlayer = pId;
+            const btn1 = document.getElementById('selectP1ShopBtn');
+            const btn2 = document.getElementById('selectP2ShopBtn');
+            const label = document.getElementById('shopActivePlayerLabel');
+
+            if (pId === 1) {
+                btn1.className = "px-5 py-2.5 rounded-xl font-cinzel font-bold text-xs sm:text-sm border-2 border-amber-400 bg-blue-950/70 text-white cursor-pointer transition shadow-md";
+                btn2.className = "px-5 py-2.5 rounded-xl font-cinzel font-bold text-xs sm:text-sm border-2 border-stone-700 bg-stone-950 text-stone-400 cursor-pointer transition";
+                label.className = "text-xs font-cinzel font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full bg-blue-950 border border-blue-500/50 text-blue-300";
+                label.textContent = playerProfiles[1].name;
+            } else {
+                btn2.className = "px-5 py-2.5 rounded-xl font-cinzel font-bold text-xs sm:text-sm border-2 border-amber-400 bg-emerald-950/70 text-white cursor-pointer transition shadow-md";
+                btn1.className = "px-5 py-2.5 rounded-xl font-cinzel font-bold text-xs sm:text-sm border-2 border-stone-700 bg-stone-950 text-stone-400 cursor-pointer transition";
+                label.className = "text-xs font-cinzel font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full bg-emerald-950 border border-emerald-500/50 text-emerald-300";
+                label.textContent = playerProfiles[2].name;
+            }
+            renderShop();
+        }
+
+        function setShopCategory(cat) {
+            currentShopCategory = cat;
+            document.querySelectorAll('.shop-tab').forEach(btn => {
+                btn.className = "shop-tab flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-cinzel font-bold bg-stone-900 border border-stone-700 text-stone-400 cursor-pointer";
+            });
+            document.getElementById('tab-' + cat).className = "shop-tab flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-cinzel font-bold bg-gradient-to-b from-red-700 to-red-900 border border-amber-500/60 text-white cursor-pointer";
+            renderShop();
+        }
+
+        function getEquippedStats(pId) {
+            const prof = playerProfiles[pId];
+            const shirt = CATALOG.shirts.find(i => i.id === prof.equipped.shirts);
+            const pants = CATALOG.pants.find(i => i.id === prof.equipped.pants);
+            const weapon = CATALOG.weapons.find(i => i.id === prof.equipped.weapons);
+            return {
+                shirt,
+                pants,
+                weapon,
+                maxHp: 100 + shirt.bonusHp,
+                speed: 4.5 + pants.bonusSpeed,
+                damage: weapon.damage,
+                range: weapon.range
+            };
+        }
+
+        function buyOrEquipItem(category, itemId) {
+            const prof = playerProfiles[currentShopPlayer];
+            const item = CATALOG[category].find(i => i.id === itemId);
+            if (!item) return;
+
+            if (prof.owned.includes(itemId)) {
+                prof.equipped[category] = itemId;
+                showToast(`${prof.name} memakai ${item.name}!`);
+            } else {
+                if (prof.coins >= item.price) {
+                    prof.coins -= item.price;
+                    prof.owned.push(itemId);
+                    prof.equipped[category] = itemId;
+                    updateCoinHUD();
+                    showToast(`Berhasil membeli ${item.name}!`);
+                } else {
+                    showToast(`Koin ${prof.name} tidak cukup! Bunuh lebih banyak mob.`);
+                }
+            }
+            renderShop();
+        }
+
+        function renderShop() {
+            const prof = playerProfiles[currentShopPlayer];
+            const stats = getEquippedStats(currentShopPlayer);
+
+            // Update Statistik Teks
+            document.getElementById('statShirtName').textContent = stats.shirt.name;
+            document.getElementById('statPantsName').textContent = stats.pants.name;
+            document.getElementById('statWeaponName').textContent = stats.weapon.name;
+            document.getElementById('statTotalPower').textContent = `HP ${stats.maxHp} | DMG ${stats.damage}`;
+
+            // Gambar Preview Karakter di Canvas Mini
+            drawPreviewCharacter(stats, currentShopPlayer);
+
+            // Render Daftar Item
+            const grid = document.getElementById('shopItemsGrid');
+            grid.innerHTML = '';
+
+            CATALOG[currentShopCategory].forEach(item => {
+                const isOwned = prof.owned.includes(item.id);
+                const isEquipped = prof.equipped[currentShopCategory] === item.id;
+
+                const card = document.createElement('div');
+                card.className = `p-3.5 rounded-xl border flex flex-col justify-between transition ${
+                    isEquipped ? 'bg-red-950/30 border-red-500' : 'bg-zinc-950 border-zinc-800'
+                }`;
+
+                let btnHtml = '';
+                if (isEquipped) {
+                    btnHtml = `<button disabled class="w-full py-2 rounded-lg text-xs font-extrabold bg-emerald-900/50 text-emerald-300 border border-emerald-700">✓ Sedang Dipakai</button>`;
+                } else if (isOwned) {
+                    btnHtml = `<button onclick="buyOrEquipItem('${currentShopCategory}', '${item.id}')" class="w-full py-2 rounded-lg text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-white cursor-pointer">Pakai Item</button>`;
+                } else {
+                    const canAfford = prof.coins >= item.price;
+                    btnHtml = `<button onclick="buyOrEquipItem('${currentShopCategory}', '${item.id}')" class="w-full py-2 rounded-lg text-xs font-extrabold ${
+                        canAfford ? 'btn-stain text-white cursor-pointer' : 'bg-zinc-900 text-zinc-500 border border-zinc-800 cursor-not-allowed'
+                    }">Beli (${item.price} 🪙)</button>`;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-sm text-white">${item.name}</span>
+                            <span class="w-4 h-4 rounded-full border border-white/30" style="background-color: ${item.color}"></span>
+                        </div>
+                        <p class="text-[11px] text-zinc-400 mb-3">${item.desc}</p>
+                    </div>
+                    ${btnHtml}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function drawPreviewCharacter(stats, pId) {
+            const pCanvas = document.getElementById('previewCanvas');
+            const pCtx = pCanvas.getContext('2d');
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+            const cx = 80;
+            const cy = 55;
+
+            // Bayangan bawah
+            pCtx.fillStyle = 'rgba(0,0,0,0.4)';
+            pCtx.beginPath();
+            pCtx.ellipse(cx, cy + 95, 30, 8, 0, 0, Math.PI * 2);
+            pCtx.fill();
+
+            // Kepala
+            pCtx.fillStyle = '#fca5a5';
+            pCtx.fillRect(cx - 16, cy, 32, 32);
+            // Ikat kepala pembeda P1 / P2
+            pCtx.fillStyle = pId === 1 ? '#3b82f6' : '#10b981';
+            pCtx.fillRect(cx - 17, cy + 4, 34, 7);
+            // Mata
+            pCtx.fillStyle = '#09090b';
+            pCtx.fillRect(cx + 4, cy + 14, 5, 5);
+
+            // Baju (Shirt)
+            pCtx.fillStyle = stats.shirt.color;
+            pCtx.fillRect(cx - 18, cy + 32, 36, 34);
+
+            // Celana (Pants)
+            pCtx.fillStyle = stats.pants.color;
+            pCtx.fillRect(cx - 16, cy + 66, 13, 26);
+            pCtx.fillRect(cx + 3, cy + 66, 13, 26);
+
+            // Senjata di tangan kanan
+            pCtx.fillStyle = stats.weapon.color;
+            pCtx.fillRect(cx + 20, cy + 20, 8, 42);
+            pCtx.fillStyle = '#78350f';
+            pCtx.fillRect(cx + 16, cy + 48, 16, 6);
+        }
+
+        // --- 5. MESIN GAME ARENA (2 PLAYER + MOB MARIO-STYLE + EFEK STAINBLUD) ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Ukuran logika internal arena agar konsisten di semua layar
+        const WORLD_W = 1000;
+        const WORLD_H = 562;
+        const GRAVITY = 0.55;
+
+        let keys = {};
+        let roundOver = false;
+        let players = [];
+        let mobs = [];
+        let bloodStains = []; // Bekas darah permanen di lantai/platform (Stainblud)
+        let particles = [];
+        let floatingTexts = [];
+        let mobSpawnTimer = 0;
+
+        // Platform arena bertingkat ala Mario Bros / Hunger Games
+        const platforms = [
+            { x: 0, y: 510, w: 1000, h: 52 },      // Lantai utama
+            { x: 100, y: 385, w: 230, h: 20 },     // Platform kiri bawah
+            { x: 670, y: 385, w: 230, h: 20 },     // Platform kanan bawah
+            { x: 375, y: 280, w: 250, h: 20 },     // Platform tengah
+            { x: 140, y: 175, w: 180, h: 20 },     // Platform kiri atas
+            { x: 680, y: 175, w: 180, h: 20 }      // Platform kanan atas
+        ];
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            if (!container) return;
+            canvas.width = WORLD_W;
+            canvas.height = WORLD_H;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Input Keyboard
+        window.addEventListener('keydown', e => {
+            keys[e.code] = true;
+            if (activeScreen === 'gameScreen' && !roundOver) {
+                if (e.code === 'KeyF' || e.code === 'Space') triggerAttack(1);
+                if (gameMode === 'multi' && (e.code === 'Enter' || e.code === 'KeyL')) triggerAttack(2);
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            keys[e.code] = false;
+        });
+
+        function setTouchKey(code, state) {
+            keys[code] = state;
+        }
+
+        function createPlayerEntity(pId, x, facing) {
+            const stats = getEquippedStats(pId);
+            return {
+                id: pId,
+                x: x,
+                y: 420,
+                w: 34,
+                h: 58,
+                vx: 0,
+                vy: 0,
+                facing: facing, // 1 = kanan, -1 = kiri
+                grounded: false,
+                hp: stats.maxHp,
+                maxHp: stats.maxHp,
+                speed: stats.speed,
+                damage: stats.damage,
+                range: stats.range,
+                shirtColor: stats.shirt.color,
+                pantsColor: stats.pants.color,
+                weaponColor: stats.weapon.color,
+                attackCooldown: 0,
+                attackAnim: 0,
+                invuln: 0
+            };
+        }
+
+        function resetRound() {
+            roundOver = false;
+            document.getElementById('roundOverlay').classList.add('hidden');
+
+            players = [
+                createPlayerEntity(1, 140, 1),
+                createPlayerEntity(2, 820, -1)
+            ];
+
+            mobs = [];
+            particles = [];
+            floatingTexts = [];
+            // Biarkan sebagian bekas darah (stainblud) tetap membekas di arena!
+            if (bloodStains.length > 80) bloodStains = bloodStains.slice(-50);
+
+            // Spawn 3 mob awal
+            spawnMob();
+            spawnMob();
+            spawnMob();
+            updateGameHUD();
+        }
+
+        function spawnMob() {
+            if (mobs.length >= 6) return;
+            const spawnX = 250 + Math.random() * 500;
+            mobs.push({
+                x: spawnX,
+                y: 80,
+                w: 34,
+                h: 30,
+                vx: (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random() * 1.2),
+                vy: 0,
+                hp: 20,
+                animFrame: 0
+            });
+        }
+
+        // Efek Percikan & Bekas Darah Permanen (Stainblud)
+        function createBloodSplatter(x, y, count = 14) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.8) * 7,
+                    size: 3 + Math.random() * 4,
+                    life: 25 + Math.random() * 15
+                });
+            }
+            // Tambahkan noda darah menempel di lantai terdekat
+            bloodStains.push({
+                x: x + (Math.random() - 0.5) * 30,
+                y: 510,
+                w: 14 + Math.random() * 24,
+                h: 5
+            });
+        }
+
+        function addFloatingText(x, y, text, color) {
+            floatingTexts.push({ x, y, text, color, life: 45 });
+        }
+
+        // Serangan Senjata Pemain
+        function triggerAttack(pId) {
+            const p = players.find(pl => pl.id === pId);
+            if (!p || p.attackCooldown > 0 || roundOver) return;
+
+            p.attackCooldown = 24;
+            p.attackAnim = 10;
+
+            const hitbox = {
+                x: p.facing === 1 ? p.x + p.w : p.x - p.range,
+                y: p.y + 8,
+                w: p.range,
+                h: p.h - 12
+            };
+
+            // 1. Cek serangan mengenai Mob
+            for (let i = mobs.length - 1; i >= 0; i--) {
+                const m = mobs[i];
+                if (rectIntersect(hitbox, m)) {
+                    killMob(i, p);
+                }
+            }
+
+            // 2. Cek serangan mengenai Pemain Lawan (PVP Hunger Games)
+            const enemy = players.find(pl => pl.id !== pId);
+            if (enemy && enemy.invuln <= 0 && rectIntersect(hitbox, enemy)) {
+                enemy.hp = Math.max(0, enemy.hp - p.damage);
+                enemy.invuln = 22;
+                enemy.vx = p.facing * 7;
+                enemy.vy = -4;
+                createBloodSplatter(enemy.x + enemy.w / 2, enemy.y + enemy.h / 2, 16);
+                addFloatingText(enemy.x, enemy.y - 10, `-${p.damage} HP`, '#ef4444');
+                updateGameHUD();
+                checkWinner();
+            }
+        }
+
+        function killMob(mobIndex, killerPlayer) {
+            const m = mobs[mobIndex];
+            mobs.splice(mobIndex, 1);
+
+            // Berikan koin ke pemain yang membunuh mob
+            const reward = 15;
+            playerProfiles[killerPlayer.id].coins += reward;
+            updateCoinHUD();
+
+            createBloodSplatter(m.x + m.w / 2, m.y + m.h / 2, 18);
+            addFloatingText(m.x, m.y - 12, `+${reward} 🪙`, '#fbbf24');
+        }
+
+        function rectIntersect(r1, r2) {
+            return !(r2.x > r1.x + r1.w ||
+                     r2.x + r2.w < r1.x ||
+                     r2.y > r1.y + r1.h ||
+                     r2.y + r2.h < r1.y);
+        }
+
+        function updateGameHUD() {
+            const p1 = players[0];
+            const p2 = players[1];
+            if (!p1 || !p2) return;
+
+            document.getElementById('p1HpText').textContent = `${p1.hp}/${p1.maxHp}`;
+            document.getElementById('p1HpBar').style.width = `${(p1.hp / p1.maxHp) * 100}%`;
+
+            document.getElementById('p2HpText').textContent = `${p2.hp}/${p2.maxHp}`;
+            document.getElementById('p2HpBar').style.width = `${(p2.hp / p2.maxHp) * 100}%`;
+
+            document.getElementById('p1Wins').textContent = playerProfiles[1].wins;
+            document.getElementById('p2Wins').textContent = playerProfiles[2].wins;
+            const d1 = document.getElementById('dashP1Wins');
+            const d2 = document.getElementById('dashP2Wins');
+            if (d1) d1.textContent = `${playerProfiles[1].wins} Kemenangan`;
+            if (d2) d2.textContent = `${playerProfiles[2].wins} Kemenangan`;
+        }
+
+        function checkWinner() {
+            const p1 = players[0];
+            const p2 = players[1];
+            if (p1.hp <= 0 || p2.hp <= 0) {
+                roundOver = true;
+                const winner = p1.hp > 0 ? playerProfiles[1] : playerProfiles[2];
+                winner.wins += 1;
+                winner.coins += 25; // Bonus bertahan hidup
+                updateCoinHUD();
+                updateGameHUD();
+
+                document.getElementById('winnerTitle').textContent = `${winner.name.toUpperCase()} BERTAHAN!`;
+                document.getElementById('winnerSubtitle').textContent = `${winner.name} memenangkan babak ini dan mendapat bonus +25 🪙!`;
+                document.getElementById('roundOverlay').classList.remove('hidden');
+            }
+        }
+
+        // --- 6. LOOP FISIKA & RENDERING ---
+        function updatePhysics() {
+            if (activeScreen !== 'gameScreen' || roundOver) return;
+
+            // Spawn Mob berkala
+            mobSpawnTimer++;
+            if (mobSpawnTimer > 180) {
+                spawnMob();
+                mobSpawnTimer = 0;
+            }
+
+            // Update Pemain
+            players.forEach(p => {
+                if (p.attackCooldown > 0) p.attackCooldown--;
+                if (p.attackAnim > 0) p.attackAnim--;
+                if (p.invuln > 0) p.invuln--;
+
+                // Kontrol Gerak
+                if (p.id === 1) {
+                    if (keys['KeyA']) { p.vx = -p.speed; p.facing = -1; }
+                    else if (keys['KeyD']) { p.vx = p.speed; p.facing = 1; }
+                    else { p.vx *= 0.75; }
+
+                    if (keys['KeyW'] && p.grounded) {
+                        p.vy = -12.5;
+                        p.grounded = false;
+                    }
+                } else if (gameMode === 'multi') {
+                    if (keys['ArrowLeft']) { p.vx = -p.speed; p.facing = -1; }
+                    else if (keys['ArrowRight']) { p.vx = p.speed; p.facing = 1; }
+                    else { p.vx *= 0.75; }
+
+                    if (keys['ArrowUp'] && p.grounded) {
+                        p.vy = -12.5;
+                        p.grounded = false;
+                    }
+                } else {
+                    // Logika Kecerdasan Buatan (AI) untuk Mode Solo
+                    updateBotAI(p);
+                }
+
+                // Gravitasi & Posisi
+                p.vy += GRAVITY;
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // Batas Dinding Kiri/Kanan
+                if (p.x < 0) p.x = 0;
+                if (p.x + p.w > WORLD_W) p.x = WORLD_W - p.w;
+
+                // Kolisi Platform (Hanya mendarat dari atas)
+                p.grounded = false;
+                platforms.forEach(plat => {
+                    if (p.vy >= 0 &&
+                        p.x + p.w > plat.x &&
+                        p.x < plat.x + plat.w &&
+                        p.y + p.h >= plat.y &&
+                        p.y + p.h - p.vy <= plat.y + 12) {
+                        p.y = plat.y - p.h;
+                        p.vy = 0;
+                        p.grounded = true;
+                    }
+                });
+            });
+
+            // Update Mob (Berjalan bolak-balik ala Goomba Mario Bros)
+            for (let i = mobs.length - 1; i >= 0; i--) {
+                const m = mobs[i];
+                m.animFrame += 0.15;
+                m.vy += GRAVITY;
+                m.x += m.vx;
+                m.y += m.vy;
+
+                // Pantulan dinding
+                if (m.x <= 0 || m.x + m.w >= WORLD_W) {
+                    m.vx *= -1;
+                }
+
+                // Kolisi Platform untuk Mob
+                platforms.forEach(plat => {
+                    if (m.vy >= 0 &&
+                        m.x + m.w > plat.x &&
+                        m.x < plat.x + plat.w &&
+                        m.y + m.h >= plat.y &&
+                        m.y + m.h - m.vy <= plat.y + 14) {
+                        m.y = plat.y - m.h;
+                        m.vy = 0;
+                    }
+                });
+
+                // Interaksi Mob dengan Pemain (Injak dari atas ala Mario atau Terkena Damage)
+                let mobKilled = false;
+                for (let j = 0; j < players.length; j++) {
+                    const p = players[j];
+                    if (rectIntersect(p, m)) {
+                        // Cek apakah pemain menginjak mob dari atas
+                        const isStomping = p.vy > 0 && (p.y + p.h - p.vy) <= m.y + 14;
+                        if (isStomping) {
+                            p.vy = -10; // Memantul ke atas ala Mario!
+                            killMob(i, p);
+                            mobKilled = true;
+                            break;
+                        } else if (p.invuln <= 0) {
+                            // Mob melukai pemain jika tersentuh dari samping
+                            p.hp = Math.max(0, p.hp - 10);
+                            p.invuln = 35;
+                            p.vy = -6;
+                            createBloodSplatter(p.x + p.w / 2, p.y + p.h / 2, 10);
+                            addFloatingText(p.x, p.y - 10, '-10 HP', '#f87171');
+                            updateGameHUD();
+                            checkWinner();
+                        }
+                    }
+                }
+                if (mobKilled) continue;
+            }
+
+            // Update Partikel & Teks Melayang
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += 0.35;
+                pt.life--;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 0.8;
+                ft.life--;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        function drawArena() {
+            if (activeScreen !== 'gameScreen') return;
+            ctx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+            // Dekorasi Latar Pilar Runtuhan Vaelor
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.02)';
+            ctx.fillRect(180, 100, 60, 410);
+            ctx.fillRect(470, 60, 60, 450);
+            ctx.fillRect(760, 100, 60, 410);
+
+            // Gambar Platform Batu Arena
+            platforms.forEach((plat, idx) => {
+                ctx.fillStyle = idx === 0 ? '#292524' : '#3f3f46';
+                ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+                // Garis tepi atas platform
+                ctx.fillStyle = '#57534e';
+                ctx.fillRect(plat.x, plat.y, plat.w, 4);
+            });
+
+            // Gambar Bekas Darah Permanen (STAINBLUD)
+            ctx.fillStyle = '#991b1b';
+            bloodStains.forEach(stain => {
+                ctx.beginPath();
+                ctx.ellipse(stain.x, stain.y, stain.w / 2, stain.h / 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Gambar Mob (Monster Arena)
+            mobs.forEach(m => {
+                // Badan Monster
+                ctx.fillStyle = '#7f1d1d';
+                ctx.beginPath();
+                ctx.roundRect(m.x, m.y, m.w, m.h, 8);
+                ctx.fill();
+
+                // Tanduk & Mata Menyala
+                ctx.fillStyle = '#fca5a5';
+                ctx.fillRect(m.x + 4, m.y - 5, 5, 6);
+                ctx.fillRect(m.x + m.w - 9, m.y - 5, 5, 6);
+
+                ctx.fillStyle = '#facc15';
+                const eyeOffset = m.vx > 0 ? 18 : 6;
+                ctx.fillRect(m.x + eyeOffset, m.y + 9, 4, 4);
+                ctx.fillRect(m.x + eyeOffset + 6, m.y + 9, 4, 4);
+
+                // Kaki Animasi Jalan
+                const step = Math.sin(m.animFrame) * 3;
+                ctx.fillStyle = '#18181b';
+                ctx.fillRect(m.x + 5, m.y + m.h - 4 + step, 8, 5);
+                ctx.fillRect(m.x + m.w - 13, m.y + m.h - 4 - step, 8, 5);
+            });
+
+            // Gambar Pemain 1 & 2 (Dengan Baju, Celana, dan Senjata Kustom)
+            players.forEach(p => {
+                if (p.invuln > 0 && Math.floor(p.invuln / 3) % 2 === 0) return; // Efek kedip saat kena hit
+
+                // Kepala
+                ctx.fillStyle = '#fca5a5';
+                ctx.fillRect(p.x + 5, p.y, 24, 20);
+
+                // Ikat Kepala Penanda P1 (Biru) / P2 (Hijau)
+                ctx.fillStyle = p.id === 1 ? '#3b82f6' : '#10b981';
+                ctx.fillRect(p.x + 4, p.y + 2, 26, 5);
+
+                // Mata menghadap arah jalan
+                ctx.fillStyle = '#09090b';
+                const eyeX = p.facing === 1 ? p.x + 21 : p.x + 8;
+                ctx.fillRect(eyeX, p.y + 9, 4, 4);
+
+                // Baju Kustom (Shirt)
+                ctx.fillStyle = p.shirtColor;
+                ctx.fillRect(p.x + 3, p.y + 20, 28, 22);
+
+                // Celana Kustom (Pants)
+                ctx.fillStyle = p.pantsColor;
+                ctx.fillRect(p.x + 5, p.y + 42, 10, 16);
+                ctx.fillRect(p.x + 19, p.y + 42, 10, 16);
+
+                // Senjata & Animasi Tebasan
+                ctx.save();
+                const handX = p.facing === 1 ? p.x + p.w - 4 : p.x + 4;
+                const handY = p.y + 28;
+                ctx.translate(handX, handY);
+                if (p.attackAnim > 0) {
+                    ctx.rotate(p.facing * (Math.PI / 2.2));
+                }
+                ctx.fillStyle = p.weaponColor;
+                const wLength = p.range * 0.75;
+                ctx.fillRect(p.facing === 1 ? 0 : -6, -wLength + 6, 6, wLength);
+                ctx.restore();
+
+                // Label Nama Kecil di Atas Kepala
+                ctx.fillStyle = p.id === 1 ? '#93c5fd' : '#6ee7b7';
+                ctx.font = 'bold 11px Plus Jakarta Sans';
+                ctx.textAlign = 'center';
+                const tagLabel = playerProfiles[p.id].name;
+                ctx.fillText(tagLabel, p.x + p.w / 2, p.y - 7);
+            });
+
+            // Gambar Partikel Percikan Darah
+            ctx.fillStyle = '#dc2626';
+            particles.forEach(pt => {
+                ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+            });
+
+            // Gambar Teks Melayang (+15 Koin / -Damage)
+            floatingTexts.forEach(ft => {
+                ctx.fillStyle = ft.color;
+                ctx.font = 'bold 13px Plus Jakarta Sans';
+                ctx.textAlign = 'center';
+                ctx.fillText(ft.text, ft.x + 15, ft.y);
+            });
+        }
+
+        function updateBotAI(bot) {
+            const p1 = players[0];
+            if (!p1) return;
+
+            // Cari target terdekat: prioritaskan mob jika darah bot rendah atau ada mob dekat, jika tidak kejar Pemain 1
+            let targetX = p1.x;
+            let targetY = p1.y;
+            let chasingMob = false;
+
+            if (mobs.length > 0) {
+                let nearestMob = mobs[0];
+                let minDist = Math.hypot(nearestMob.x - bot.x, nearestMob.y - bot.y);
+                mobs.forEach(m => {
+                    const d = Math.hypot(m.x - bot.x, m.y - bot.y);
+                    if (d < minDist) {
+                        minDist = d;
+                        nearestMob = m;
+                    }
+                });
+                const distToP1 = Math.hypot(p1.x - bot.x, p1.y - bot.y);
+                if (minDist < distToP1 * 0.85) {
+                    targetX = nearestMob.x;
+                    targetY = nearestMob.y;
+                    chasingMob = true;
+                }
+            }
+
+            const dx = targetX - bot.x;
+            const dy = targetY - bot.y;
+
+            // Gerak mendekati target
+            if (Math.abs(dx) > 28) {
+                bot.facing = dx > 0 ? 1 : -1;
+                bot.vx = bot.facing * (bot.speed * 0.88);
+            } else {
+                bot.vx *= 0.7;
+                bot.facing = dx >= 0 ? 1 : -1;
+            }
+
+            // Lompat jika target berada di platform lebih tinggi atau saat mengejar mob untuk menginjaknya
+            if (bot.grounded && (dy < -45 || (chasingMob && Math.abs(dx) < 70 && Math.random() < 0.08) || Math.random() < 0.015)) {
+                bot.vy = -12.5;
+                bot.grounded = false;
+            }
+
+            // Serang jika target berada dalam jangkauan senjata
+            if (Math.abs(dx) <= bot.range + 12 && Math.abs(dy) < 48 && bot.attackCooldown <= 0) {
+                triggerAttack(2);
+            }
+        }
+
+        function gameLoop() {
+            updatePhysics();
+            drawArena();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function () {
+            updateCoinHUD();
+            syncKnightNameDisplays();
+            resizeCanvas();
+            gameLoop();
+        };
+    </script>
+</body>
+</html>
